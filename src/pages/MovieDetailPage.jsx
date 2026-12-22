@@ -5,7 +5,7 @@ import { useBookingContext } from "../context/BookingContext";
 import { mediaUrl } from "../utils/media";
 import { formatShowtime } from "../utils/dateTime";
 
-const API = import.meta.env.VITE_API_URL;
+const API = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export default function MovieDetailPage() {
   const { id } = useParams();

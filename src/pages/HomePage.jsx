@@ -5,7 +5,7 @@ import GenreFilter from "../components/movies/GenreFilter";
 import SearchBar from "../components/movies/SearchBar";
 import Loading from "../components/common/Loading";
 
-const API = import.meta.env.VITE_API_URL;
+const API = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const ORIGINS = ["Hollywood", "China", "Khmer", "Korea"];
 
 export default function HomePage() {

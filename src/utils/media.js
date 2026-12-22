@@ -1,4 +1,4 @@
-const API = import.meta.env.VITE_API_URL || "";
+const API = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 
 export function normalizeUploadPath(value) {
   const raw = String(value || "").trim();
