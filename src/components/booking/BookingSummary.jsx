@@ -4,7 +4,11 @@ export default function BookingSummary({
   onContinue,
   disabled = false,
 }) {
-  const total = seats.length * Number(ticketPrice);
+  const total = seats.reduce(
+    (sum, seat) =>
+      sum + Number(seat.price != null ? seat.price : ticketPrice),
+    0
+  );
 
   return (
     <aside className="booking-summary">

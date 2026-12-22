@@ -8,6 +8,8 @@ import SeatSelectionPage from "../pages/SeatSelectionPage";
 import ConcessionsPage from "../pages/ConcessionsPage";
 import CheckoutPage from "../pages/CheckoutPage";
 import SuccessPage from "../pages/SuccessPage";
+import AboutTeam from "../pages/AboutTeam";
+import AdminTeamPage from "../pages/admin/AdminTeamPage";
 
 // Admin Protection & Layout
 import AdminLayout from "../components/admin/AdminLayout";
@@ -27,7 +29,11 @@ const API = import.meta.env.VITE_API_URL;
 
 // Server-verified authentication guard component for admin pages
 function AdminProtectedWrapper({ children }) {
-  const [status, setStatus] = useState("checking");
+  const [status, setStatus] = useState(() =>
+    sessionStorage.getItem("cinemataket-admin-auth") === "true"
+      ? "authorized"
+      : "checking"
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -40,10 +46,12 @@ function AdminProtectedWrapper({ children }) {
         const data = await response.json();
 
         if (!response.ok || !data.authenticated) {
+          sessionStorage.removeItem("cinemataket-admin-auth");
           setStatus("unauthorized");
           return;
         }
 
+        sessionStorage.setItem("cinemataket-admin-auth", "true");
         setStatus("authorized");
       })
       .catch((error) => {
@@ -80,6 +88,7 @@ export default function AppRoutes() {
       <Route path="/concessions" element={<ConcessionsPage />} />
       <Route path="/checkout" element={<CheckoutPage />} />
       <Route path="/success" element={<SuccessPage />} />
+      <Route path="/about" element={<AboutTeam />} />
 
       {/* ================= ADMIN AUTHENTICATION ================= */}
       <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -100,6 +109,7 @@ export default function AppRoutes() {
         <Route path="concessions" element={<AdminConcessionsPage />} />
         <Route path="bookings" element={<AdminBookingsPage />} />
         <Route path="users" element={<AdminUsersPage />} />
+        <Route path="team" element={<AdminTeamPage />} />
       </Route>
 
       {/* ================= CATCH-ALL 404 ROUTE ================= */}

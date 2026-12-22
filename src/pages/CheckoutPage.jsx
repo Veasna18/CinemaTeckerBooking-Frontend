@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import useBooking from "../hooks/useBooking";
+import { formatShowtime } from "../utils/dateTime";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -11,8 +12,37 @@ export default function CheckoutPage() {
   const [email, setEmail] = useState(booking.customerEmail || "");
   const [phone, setPhone] = useState(booking.customerPhone || "");
   const [paymentMethod, setPaymentMethod] = useState("Pay at counter");
+  const [promoCode, setPromoCode] = useState("");
+  const [appliedDiscount, setAppliedDiscount] = useState(null);
+  const [applyingPromo, setApplyingPromo] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const subtotal = ticketTotal + concessionTotal;
+  const discountAmount = appliedDiscount?.discountAmount || 0;
+  const payableTotal = Math.max(0, subtotal - discountAmount);
+
+  async function applyPromo(event) {
+    event.preventDefault();
+    setError("");
+    setApplyingPromo(true);
+    try {
+      const response = await fetch(
+        `${API}/ValidateDiscount.php?code=${encodeURIComponent(promoCode)}&subtotal=${encodeURIComponent(subtotal)}`
+      );
+      const data = await response.json();
+      if (!response.ok || data.success === false) {
+        throw new Error(data.error || "Promo code could not be applied.");
+      }
+      setAppliedDiscount(data);
+      setPromoCode(data.code);
+    } catch (err) {
+      setAppliedDiscount(null);
+      setError(err.message);
+    } finally {
+      setApplyingPromo(false);
+    }
+  }
 
   async function submit(event) {
     event.preventDefault();
@@ -49,6 +79,7 @@ export default function CheckoutPage() {
             concessionId: Number(item.ConcessionID),
             quantity: Number(item.quantity),
           })),
+          promoCode: appliedDiscount?.code || "",
         }),
       });
       const data = await response.json();
@@ -75,13 +106,53 @@ export default function CheckoutPage() {
           <input id="customerEmail" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
           <label htmlFor="customerPhone">Phone number</label>
           <input id="customerPhone" type="tel" autoComplete="tel" required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="e.g. +855 12 345 678" />
-          <label htmlFor="paymentMethod">Payment method</label>
-          <select id="paymentMethod" value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)}>
-            <option>Pay at counter</option>
-            <option>Cash</option>
-            <option>Card (at counter)</option>
-            <option>KHQR (at counter)</option>
-          </select>
+          <div className="promo-code-form">
+            <label htmlFor="promoCode">Promo code</label>
+            <div className="promo-code-row">
+              <input
+                id="promoCode"
+                type="text"
+                maxLength={40}
+                value={promoCode}
+                onChange={(event) => {
+                  setPromoCode(event.target.value.toUpperCase());
+                  setAppliedDiscount(null);
+                }}
+                placeholder="Enter promo code"
+              />
+              <button type="button" className="btn btn-secondary" onClick={applyPromo} disabled={applyingPromo || !promoCode.trim()}>
+                {applyingPromo ? "Checking..." : "Apply"}
+              </button>
+            </div>
+            {appliedDiscount && (
+              <p className="admin-success" role="status">
+                {appliedDiscount.code} applied: -${discountAmount.toFixed(2)}
+              </p>
+            )}
+          </div>
+          <fieldset className="payment-methods">
+            <legend>Payment method</legend>
+            {[
+              ["Pay at counter", "Counter"],
+              ["Cash", "Cash"],
+              ["Card (at counter)", "Card"],
+              ["KHQR (at counter)", "KHQR"],
+            ].map(([value, label]) => (
+              <label
+                className={`payment-option${paymentMethod === value ? " active" : ""}`}
+                key={value}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={value}
+                  checked={paymentMethod === value}
+                  onChange={(event) => setPaymentMethod(event.target.value)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </fieldset>
           {error && <p className="error-message" role="alert">{error}</p>}
           <button className="btn btn-primary btn-block" type="submit" disabled={submitting}>{submitting ? "Processing..." : "Confirm booking"}</button>
         </form>
@@ -89,13 +160,22 @@ export default function CheckoutPage() {
       <aside className="booking-summary">
         <h3>Order summary</h3>
         <p>Movie: {booking.movie?.Title || "Selected movie"}</p>
-        <p>Showtime: {booking.showtime?.StartTime ? new Date(booking.showtime.StartTime).toLocaleString() : "Selected showtime"}</p>
+        <p>Showtime: {booking.showtime?.StartTime ? formatShowtime(booking.showtime.StartTime) : "Selected showtime"}</p>
         <p>Tickets: {booking.seats.length}</p>
         <p>Seats: {booking.seats.map((seat) => `${seat.RowLabel}${seat.SeatNumber}`).join(", ")}</p>
         <p>Tickets total: ${ticketTotal.toFixed(2)}</p>
         <p>Snacks & drinks: ${concessionTotal.toFixed(2)}</p>
         {booking.concessions.length > 0 && <ul>{booking.concessions.map((item) => <li key={item.ConcessionID}>{item.Name} × {item.quantity}</li>)}</ul>}
-        <div className="summary-total"><span>Total</span><strong>${total.toFixed(2)}</strong></div>
+        {appliedDiscount && <p>Promo ({appliedDiscount.code}): -${discountAmount.toFixed(2)}</p>}
+        <div className="summary-total"><span>Total</span><strong>${payableTotal.toFixed(2)}</strong></div>
+        <div className="checkout-qr">
+          <div className="checkout-qr-heading">
+            <span>KHQR Payment</span>
+            <small>Scan to pay</small>
+          </div>
+          <img src="/khqr-payment.png" alt="KHQR payment QR code" />
+          <p>Scan this QR code before confirming your booking.</p>
+        </div>
       </aside>
     </section>
   );

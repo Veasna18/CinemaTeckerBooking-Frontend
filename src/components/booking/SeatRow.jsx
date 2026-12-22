@@ -17,8 +17,8 @@ export default function SeatRow({
             key={seat.SeatID}
             type="button"
             disabled={booked}
-            title={`${seat.RowLabel}${seat.SeatNumber}${booked ? " - Booked" : ""}`}
-            aria-label={`Seat ${seat.RowLabel}${seat.SeatNumber}${booked ? ", booked" : selected ? ", selected" : ", available"}`}
+            title={`${seat.RowLabel}${seat.SeatNumber}${seat.SeatType === "Premium" ? " - Premium (+$2)" : ""}${booked ? " - Booked" : ""}`}
+            aria-label={`Seat ${seat.RowLabel}${seat.SeatNumber}${seat.SeatType === "Premium" ? ", premium, plus $2" : ", standard"}${booked ? ", booked" : selected ? ", selected" : ", available"}`}
             aria-pressed={selected}
             className={[
               "seat",

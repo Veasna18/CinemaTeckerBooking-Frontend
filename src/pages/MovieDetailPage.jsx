@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import Loading from "../components/common/Loading";
 import { useBookingContext } from "../context/BookingContext";
 import { mediaUrl } from "../utils/media";
+import { formatShowtime } from "../utils/dateTime";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -94,10 +95,7 @@ export default function MovieDetailPage() {
                 })}
               >
                 <strong>
-                  {new Date(show.StartTime).toLocaleString([], {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
+                  {formatShowtime(show.StartTime)}
                 </strong>
                 <span>{show.HallName}</span>
                 <span>${Number(show.TicketPrice).toFixed(2)}</span>

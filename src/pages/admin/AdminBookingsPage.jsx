@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
+import { formatShowtime } from "../../utils/dateTime";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -180,9 +181,7 @@ export default function AdminBookingsPage() {
                     <td>
                       <strong>{booking.Title || "Unknown movie"}</strong>
                       <small>
-                        {booking.StartTime
-                          ? String(booking.StartTime).replace("T", " ").slice(0, 16)
-                          : ""}
+                        {booking.StartTime ? formatShowtime(booking.StartTime) : ""}
                       </small>
                       <small>{booking.HallName || ""}</small>
                     </td>

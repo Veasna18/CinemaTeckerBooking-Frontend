@@ -73,11 +73,13 @@ export default function AdminDiscountsPage() {
     setForm({
       code: item.Code || "",
       description: item.Description || "",
-      discountType: item.DiscountType,
+      discountType: item.DiscountType === "Percent"
+        ? "Percentage"
+        : "Fixed",
       discountValue: String(item.DiscountValue),
       startDate: dateValue(item.StartDate),
       endDate: dateValue(item.EndDate),
-      maxUses: item.MaxUses == null ? "" : String(item.MaxUses),
+      maxUses: item.UsageLimit == null ? "" : String(item.UsageLimit),
       isActive: Boolean(item.IsActive),
     });
     setMessage("");
@@ -125,7 +127,7 @@ export default function AdminDiscountsPage() {
           discountValue: value,
           startDate: form.startDate,
           endDate: form.endDate,
-          maxUses,
+          usageLimit: maxUses,
           isActive: form.isActive,
         }),
       });
@@ -297,7 +299,7 @@ export default function AdminDiscountsPage() {
                       <small>{item.Description}</small>
                     </td>
                     <td>
-                      {item.DiscountType === "Percentage"
+                      {item.DiscountType === "Percentage" || item.DiscountType === "Percent"
                         ? `${item.DiscountValue}%`
                         : `$${Number(item.DiscountValue).toFixed(2)}`}
                     </td>

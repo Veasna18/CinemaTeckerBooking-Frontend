@@ -67,6 +67,8 @@ export default function SeatSelectionPage() {
 
   function toggleSeat(seat) {
     const id = Number(seat.SeatID);
+    const basePrice = Number(booking.showtime?.TicketPrice || 0);
+    const premiumPrice = seat.SeatType === "Premium" ? 2 : 0;
 
     if (Number(seat.IsBooked) === 1) return;
 
@@ -86,7 +88,7 @@ export default function SeatSelectionPage() {
     updateBooking({
       seats: [
         ...booking.seats,
-        { ...seat, price: Number(booking.showtime?.TicketPrice || 0) },
+        { ...seat, price: basePrice + premiumPrice },
       ],
     });
   }

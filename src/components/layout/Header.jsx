@@ -13,6 +13,7 @@ export default function Header() {
           <NavLink to="/">Home</NavLink>
           <a href="/#movies">Movies</a>
           <NavLink to="/concessions">Snacks</NavLink>
+          <NavLink to="/about">About Us</NavLink>
         </nav>
 
         <div className="header-actions">

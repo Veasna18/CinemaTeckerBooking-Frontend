@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { formatShowtime, toDatetimeLocal } from "../../utils/dateTime";
 
 const API = import.meta.env.VITE_API_URL;
 
@@ -109,7 +110,7 @@ export default function AdminShowtimesPage() {
       movieId: String(show.MovieID),
       hallId: String(show.HallID),
       startTimes: [
-        String(show.StartTime || "").replace(" ", "T").slice(0, 16),
+        toDatetimeLocal(show.StartTime),
       ],
       ticketPrice: String(show.TicketPrice),
     });
@@ -341,7 +342,7 @@ export default function AdminShowtimesPage() {
                   <tr key={show.ShowtimeID}>
                     <td>{show.Title}</td>
                     <td>{show.HallName}</td>
-                    <td>{String(show.StartTime).replace("T", " ").slice(0, 16)}</td>
+                    <td>{formatShowtime(show.StartTime)}</td>
                     <td>${Number(show.TicketPrice).toFixed(2)}</td>
                     <td>{show.Status}</td>
                     <td>

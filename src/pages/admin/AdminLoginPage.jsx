@@ -7,10 +7,13 @@ const API = import.meta.env.VITE_API_URL;
 export default function AdminLoginPage() {
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState("");
+  const [username, setUsername] = useState(() => localStorage.getItem("cinemataket-admin-username") || "");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(() =>
+    localStorage.getItem("cinemataket-admin-remember") === "true"
+  );
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -35,6 +38,7 @@ export default function AdminLoginPage() {
           action: "login",
           username: username.trim(),
           password,
+          remember: rememberMe,
         }),
       });
 
@@ -65,6 +69,14 @@ export default function AdminLoginPage() {
         throw new Error("Login succeeded without an authenticated session.");
       }
 
+      sessionStorage.setItem("cinemataket-admin-auth", "true");
+      if (rememberMe) {
+        localStorage.setItem("cinemataket-admin-username", username.trim());
+        localStorage.setItem("cinemataket-admin-remember", "true");
+      } else {
+        localStorage.removeItem("cinemataket-admin-username");
+        localStorage.removeItem("cinemataket-admin-remember");
+      }
       navigate("/admin", { replace: true });
     } catch (err) {
       console.error("Admin login error:", err);
@@ -116,6 +128,16 @@ export default function AdminLoginPage() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter your password"
           />
+
+          <label className="admin-remember-me" htmlFor="admin-remember">
+            <input
+              id="admin-remember"
+              type="checkbox"
+              checked={rememberMe}
+              onChange={(event) => setRememberMe(event.target.checked)}
+            />
+            <span>Remember me</span>
+          </label>
 
           {error && (
             <p className="error-message" role="alert">

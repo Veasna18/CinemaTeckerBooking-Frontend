@@ -1,6 +1,8 @@
 
 import { NavLink, useNavigate } from "react-router-dom";
 
+const API = import.meta.env.VITE_API_URL;
+
 const menu = [
   { label: "Dashboard", path: "/admin", end: true },
   { label: "Movies", path: "/admin/movies"},
@@ -9,6 +11,7 @@ const menu = [
   { label: "Concessions", path: "/admin/concessions"},
   { label: "Discounts", path: "/admin/discounts"},
   { label: "Admin users", path: "/admin/users"},
+  { label: "Team", path: "/admin/team"},
 ];
 
 export default function AdminSidebar({ onNavigate, onLogout }) {
@@ -20,8 +23,17 @@ export default function AdminSidebar({ onNavigate, onLogout }) {
       return;
     }
 
-    // Without a logout callback, do not pretend the server session ended.
-    navigate("/admin/login");
+    try {
+      await fetch(`${API}/AdminAuth.php`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "logout" }),
+      });
+    } finally {
+      sessionStorage.removeItem("cinemataket-admin-auth");
+      navigate("/admin/login", { replace: true });
+    }
   }
 
   return (
